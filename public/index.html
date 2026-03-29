@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="html 1.1">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1.0">
+		<title>Flexbox Example</title>
+		<link rel="stylesheet" href="style.css">
+	</head>
+
+	<body id="body">
+		<header>
+			<nav>
+				<a href="#about">About Me</a>
+				<a href="#projects">Projects</a>
+				<a href="#hobbies">Hobbies</a>
+				<a href="/contact.html">Contact</a>
+				<img id="clippy" src="/images/clippy.gif" alt="Clippy" width="50">
+			</nav>
+		</header>
+
+		<main>
+			<section id="about">
+				<br/>
+				<br/>
+				<br/>
+				<h2>About Me</h2>
+				<p>I am currently and MSCS student at the University of San Francisco. I have an MFA in Recording Arts and Technologies from Middle Tennessee State University as well, and I am interested in a career in Audio Software Engineering, specifically Human-Centered Signal Processing, in which we design signal processing tools for creative and technical needs of humans in context of music and audio productions. </p>
+				<br/>
+				<section id="profpic">
+					<img src="/images/Prof_Pic.jpeg" alt="Andy Bainton portrait" width="500">
+				</section>
+			</section>
+
+			<section id="projects">
+				<h2>Projects</h2>
+				<ul class="list" id="list1">
+					<section>
+						<h3>PlayDSP</h3>
+						<p>Command-Line Audio Signal Processing Framework</p>
+						<a href="https://github.com/baintonaj/playdsp" title="GitHub">GitHub</a>
+					</section>
+					<section>
+						<h3>Apti-Q</h3>
+						<p>Audio Equalizer Plug-in</p>
+						<a href="https://aptitudeaudio.com/products/" title="Aptitude Audio">Aptitude Audio</a>
+					</section>
+				</ul>
+			</section>
+
+			<section id="hobbies">
+				<h2>Hobbies</h2>
+				<ul class="list" id="list2">
+					<section class="hobby" id="protools">
+						<h3>Music Mixing in Pro Tools</h3>
+						<p>Using software tools to create music mixes</p>
+						<a href="https://soundcloud.com/user-889604603/sets/maggie-aldridge-left-feet-apti-q-demo-full-mix-samples" title="SoundCloud">SoundCloud</a>
+						<img src="/images/MTSU_Studios.JPG" alt="electric piano in a studio" width="500">
+					</section>
+					<section class="hobby">
+						<h3>Hiking/Walking</h3>
+						<p>My hometown has a lot of hills, and it is fun to explore trails and paths!</p>
+						<a href="https://www.burlingame.org/" title="Burlingame Main Page">Burlingame</a>
+						<img src="/images/Burlingame.jpg" alt="Burlingame Train Station" width="500">
+					</section>
+				</ul>
+			</section>
+
+
+
+			<section id="skills-quiz">
+				<h2>Skills Quiz</h2>
+				<input id="username" type="text" placeholder="Enter your name">
+				<input id="userage" type="number" placeholder="Enter your age">
+				<button id="start-quiz">Start Quiz</button>
+				<p id="greeting"></p>
+				<p id="age-check"></p>
+				<p id="skills-list"></p>
+
+			</section>
+		</main> 
+		<footer>
+			(C) Andy Bainton 2026
+		</footer>
+		<script src="script.js"></script>
+	</body>
+</html>

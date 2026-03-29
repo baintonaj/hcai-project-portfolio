@@ -1,0 +1,205 @@
+@media (max-width: 786px) {
+	body {
+		background-color: aliceblue;
+		font-family: "helvetica", sans-serif;
+		color: black;
+		font-size: small;
+		margin: 7px;
+		padding: 7px;
+	}
+
+	body.inverted {
+		filter: invert(1) hue-rotate(180deg);
+	}
+
+	header {
+		font-family: "helvetica", sans-serif;
+		color: red;
+	}
+
+	nav {
+		position: fixed;
+		width: 100%;
+		top: 0;
+		z-index: 1;
+		display: flex;
+		justify-content: space-evenly;
+		background-color: lavender;
+		padding: 7px;
+		margin: 7px;
+		opacity: 100%;
+		font-family: "helvetica", sans-serif;
+		color: lightskyblue;
+		a:hover { color: lightskyblue; opacity: 80% };
+	}
+
+	main {
+		font-family: "helvetica", sans-serif;
+		color: green;
+		input:focus {border-color: blue; background-color: indianred; };
+	}
+
+	footer {
+		font-family: "helvetica", sans-serif;
+		color: darkgoldenrod;
+	}
+
+	.list {
+		position: sticky;
+		display: flex;
+		justify-content: space-evenly;
+		background-color: lightgoldenrodyellow;
+		padding: 7px;
+		margin: 7px;
+	}
+
+	#list1:before {
+		background-color: lightgoldenrodyellow;
+	}
+
+	#list2 {
+		background-color: lightskyblue;
+	}
+
+	.hobby {
+		position: sticky;
+		font-family: "helvetica", sans-serif;
+		color: darkblue;
+		padding: 7px;
+		margin: 7px;
+	}
+
+	#protools {
+		color: mediumpurple;
+	}
+
+	#send {
+		font-family: "helvetica", sans-serif;
+		color: darkblue;
+		input:focus {border-color: blue; background-color: indianred; };
+	}
+
+	#about {
+		position: sticky;
+		top: auto;
+		display: inline-block;
+		font-family: "helvetica", sans-serif;
+		justify-content: center;
+		align-content: center;
+	}
+
+	#profpic {
+		display: grid;
+		place-items: center;
+		height: 25vh;
+	}
+
+	input #submit {
+		a:hover { color: lightskyblue; opacity: 80% };
+		transition-property: margin-right;
+	}
+}
+
+@media (min-width: 787px) {
+	body {
+		background-color: aliceblue;
+		font-family: "helvetica", sans-serif;
+		color: black;
+		font-size: medium;
+		margin: 15px;
+		padding: 15px;
+	}
+
+	body.inverted {
+		filter: invert(1) hue-rotate(180deg);
+	}
+
+	header {
+		font-family: "helvetica", sans-serif;
+		color: red;
+	}
+
+	nav {
+		position: fixed;
+		width: 100%;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		justify-content: space-evenly;
+		background-color: lavender;
+		padding: 15px;
+		margin: 15px;
+		opacity: 100%;
+		font-family: "helvetica", sans-serif;
+		color: lightskyblue;
+		a:hover { color: lightskyblue; opacity: 80% };
+	}
+
+	main {
+		font-family: "helvetica", sans-serif;
+		color: green;
+		input:focus {border-color: blue; background-color: indianred; };
+	}
+
+	footer {
+		font-family: "helvetica", sans-serif;
+		color: darkgoldenrod;
+	}
+
+	.list {
+		position: sticky;
+		display: flex;
+		justify-content: space-evenly;
+		background-color: lightgoldenrodyellow;
+		padding: 15px;
+		margin: 15px;
+	}
+
+	#list1:before {
+		background-color: lightgoldenrodyellow;
+	}
+
+	#list2 {
+		background-color: lightskyblue;
+	}
+
+	.hobby {
+		position: sticky;
+		font-family: "helvetica", sans-serif;
+		color: darkblue;
+		padding: 15px;
+		margin: 15px;
+	}
+
+	#protools {
+		color: mediumpurple;
+	}
+
+	#send {
+		font-family: "helvetica", sans-serif;
+		color: darkblue;
+		input:focus {border-color: blue; background-color: indianred; };
+	}
+
+	#about {
+		position: sticky;
+		top: auto;
+		display: inline-block;
+		font-family: "helvetica", sans-serif;
+		justify-content: center;
+		align-content: center;
+	}
+
+	#profpic {
+		display: grid;
+		place-items: center;
+		height: 50vh;
+	}
+
+	input #submit {
+		a:hover { color: lightskyblue; opacity: 80% };
+		transition-property: margin-right;
+	}
+}
+
+

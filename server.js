@@ -1,13 +1,6 @@
 // 1. Import the required modules
 require('dotenv').config();
 const mongoose = require("mongoose");
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('Connected to MongoDB'))
-    .catch(err => console.error('Could not connect to MongoDB', err));
-
-// TODO: Assign the `http` module to a variable
-// This will allow us to create a server in Node.js
-
 const { OpenAI } = require("openai");
 const express = require('express');
 const path = require("path");
@@ -15,36 +8,33 @@ const bodyParser = require("body-parser");
 const app = express();
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const Document = require('./models/Document');
-
+const multer = require("multer");
+const Interaction = require('./models/Interaction');
+const EventLog = require('./models/EventLog'); // Import EventLog model
+const upload = multer({ dest: "uploads/" });
+const documentProcessor = require("./services/documentProcessor");
+const embeddingService = require("./services/embeddingService");
+const retrievalService = require("./services/retrievalService");
+const confidenceCalculator = require("./services/confidenceCalculator");
 const PORT = process.env.PORT || 3000;
 
-// Serves static files from the "public" folder
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 3. Middleware to parse JSON data
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-
-// TODO: create route to serve the homepage
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 })
 
-// TODO: create route to serve the contact page
-
 app.get('/contact.html', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'contact.html'));
 })
-
-// TODO: create route to serve confirmation of form submission
-// Handle form submission using the fetch() API
 
 app.post('/api/contact', (req, res) => {
   res.json({ confirmation: 'Form submitted successfully!' });
 })
 
-const Interaction = require('./models/Interaction');
 
 app.post('/submit-prompt', async (req, res) => {
   try {
@@ -65,12 +55,6 @@ app.post('/submit-prompt', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
-
-const EventLog = require('./models/EventLog'); // Import EventLog model
-
 app.post('/log-event', async (req, res) => {
   const { eventType, elementName, timestamp } = req.body;
   try {
@@ -84,26 +68,28 @@ app.post('/log-event', async (req, res) => {
   }
 });
 
-const multer = require("multer");
-const documentProcessor = require("./services/documentProcessor");
-
-// Save uploaded files so documentProcessor.js can read them
-const upload = multer({ dest: "uploads/" });
 app.post("/upload-document", upload.single("document") , async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({error: "No file uploaded"});
     }
     const processed = await documentProcessor.processDocument(req.file);
+
+    const chunksWithEmbeddings = await embeddingService.generateEmbeddings(processed.chunks);
+
     await Document.create({
       filename: req.file.originalname,
       text: processed.fullText,
-      chunks: processed.chunks.map((chunk, _index) => ({
+      chunks: chunksWithEmbeddings.map((chunk, _index) => ({
         chunkIndex: chunk.chunkIndex,
-        text: chunk.text
+        text: chunk.text,
+        embedding: chunk.embedding || []
       })),
-      processingStatus: "ready"
+      processingStatus: "completed"
     });
+
+    await retrievalService.rebuildIndex();
+
     res.json({
       status: "ok",
       filename: req.file.originalname,
@@ -113,7 +99,6 @@ app.post("/upload-document", upload.single("document") , async (req, res) => {
     console.error("Error uploading document:", error);
     return res.status(500).json({error: "Failed to upload document"});
   }
-
 });
 
 app.get("/documents", async (req, res) => {
@@ -126,5 +111,61 @@ app.get("/documents", async (req, res) => {
     console.error("Error fetching documents:", error);
     return res.status(500).json({error: "Failed to fetch documents"});
   }
-
 });
+
+app.post("/chat", async (req, res) => {
+  try {
+    const { participantID, input, retrievalMethod = "semantic" } = req.body;
+
+    const topK = await retrievalService.retrieve(input, { method: retrievalMethod, topK: 3 });
+
+    const contextText = topK.map((doc, index) => `[${index + 1}] ${doc.chunkText}`).join("\n\n");
+    const ragPrompt = topK.length > 0
+            ? `Use the following context to answer the user's question: \n\n${contextText}\n\nQuestion: ${input}`
+            : input;
+
+    const chatResponse = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: [{ role: 'user', content: ragPrompt }],
+      logprobs: true,
+      top_logprobs: 1
+    });
+
+    const botResponse = chatResponse.choices[0].message.content.trim();
+    const logprobs = chatResponse.choices[0].logprobs?.content || null;
+
+    const confidenceMetrics = confidenceCalculator.calculate({
+      retrievedDocs: topK,
+      retrievalMethod,
+      responseLogprobs: logprobs,
+    });
+
+    const retrievedDocuments = topK.map(doc => ({
+          docName: doc.documentName,
+          chunkIndex: doc.chunkIndex,
+          chunkText: doc.chunkText,
+          relevanceScore: doc.relevanceScore
+    }));
+
+    await new Interaction({
+      userInput: input,
+      botResponse,
+      retrievalMethod,
+      retrievedDocuments,
+      confidenceMetrics
+    }).save();
+
+    res.json({ botResponse, retrievedDocuments, confidenceMetrics });
+  } catch (error) {
+    console.error("Error in chat:", error);
+    return res.status(500).json({error: error.message});
+  }
+});
+
+mongoose.connect(process.env.MONGO_URI)
+    .then(async () => {
+      console.log('Connected to MongoDB');
+      await retrievalService.initialize();
+      app.listen(PORT, () =>
+          console.log(`Server running on port ${PORT}`));
+    }).catch(err => console.error('Could not connect to MongoDB', err));

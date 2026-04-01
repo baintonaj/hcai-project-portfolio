@@ -51,13 +51,36 @@ if (document.getElementById("contact")) {
     document.getElementById("contact").addEventListener("submit", async (e) => {
         e.preventDefault();
         const message = document.getElementById("message").value;
-        const res = await fetch('/submit-prompt', {
+        const retrievalMethod = document.getElementById("retrieval-method").value || "semantic";
+        const res = await fetch('/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message })
+            body: JSON.stringify({ participantID: "user", input: message, retrievalMethod })
         });
         const data = await res.json();
-        document.getElementById("response").textContent = data.response;
+        document.getElementById("response").textContent = data.botResponse || data.error;
+        if (data.retrievedDocuments?.length > 0) {
+            const list = document.getElementById("evidence-list");
+            list.innerHTML = "";
+            data.retrievedDocuments.forEach((doc) => {
+                const li = document.createElement("li");
+                li.textContent = `[${doc.docName}] Relevance: ${Math.round(doc.relevanceScore * 100)}% -- ${doc.chunkText.slice(0, 150)}`;
+                list.appendChild(li);
+            });
+            document.getElementById("evidence-section").style.display = "block";
+        }
+
+        if (data.confidenceMetrics) {
+            const metrics = data.confidenceMetrics;
+            document.getElementById("confidence-overall").textContent =
+                `Overall Confidence: ${Math.round(metrics.overallConfidence * 100)}%`;
+            document.getElementById("confidence-retrieval").textContent =
+                `Retrieval Confidence: ${Math.round(metrics.retrievalConfidence * 100)}%`;
+            document.getElementById("confidence-method").textContent =
+                `Method: ${metrics.retrievalMethod}`;
+            document.getElementById("confidence-section").style.display = "block";
+        }
+
     });
 }
 

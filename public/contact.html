@@ -13,11 +13,29 @@
   <br/>
   <textarea id="message">Enter message here</textarea>
   <br/>
+  <label for="retrieval-method">Retrieval Method</label>
+  <select id="retrieval-method">
+    <option value="semantic"> Semantic (Embeddings)</option>
+    <option value="tfidf"> TF-IDF (Keyword)</option>
+  </select>
   <input type="submit" id="submit">
   <br/>
   <br/>
   <div id="response">Response</div>
 </form>
+
+<div id="evidence-section" style="display:none">
+  <h2>Retrieved Evidence</h2>
+  <ul id="evidence-list"></ul>
+</div>
+
+<div id="confidence-section" style="display:none">
+  <h3> Confidence Metrics</h3>
+  <p id="confidence-overall"></p>
+  <p id="confidence-retrieval"></p>
+  <p id="confidence-method"></p>
+</div>
+
 <h2>Upload Document</h2>
 <input type="file" id="document-upload" accept=".pdf,.txt">
 <button id="upload-btn">Upload</button>
